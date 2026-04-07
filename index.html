@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agus Nuklir Bandung | Toko Nuklir Serba Ada dengan grade A</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap');
+        body { font-family: 'Space+Grotesk', sans-serif; background-color: #0a0a0a; color: #e5e7eb; }
+        .neon-border { border: 1px solid #39FF14; box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
+        .glow-text { text-shadow: 0 0 8px rgba(57, 255, 20, 0.6); color: #39FF14; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <nav class="sticky top-0 z-50 bg-black/80 backdrop-blur-md border-b border-zinc-800 p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold glow-text tracking-tighter">AGUS NUKLIR <span class="text-white text-sm font-light">BDG</span></h1>
+            <div class="relative cursor-pointer" onclick="toggleCart()">
+                <i class="fas fa-shopping-cart text-xl"></i>
+                <span id="cart-count" class="absolute -top-2 -right-2 bg-green-500 text-black text-[10px] font-bold px-1.5 rounded-full">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative h-[60vh] flex items-center justify-center text-center bg-gradient-to-b from-green-900/20 to-black px-4">
+        <div class="max-w-3xl">
+            <h2 class="text-5xl md:text-7xl font-bold mb-4">Butuh nuklir cepat? <br><span class="glow-text">Agus Solusinya.</span></h2>
+            <p class="text-zinc-400 mb-8 text-lg">Toko Nuklir Bandung Dengan Harga terjangkau dan target luas.</p>
+            <a href="#etalase" class="bg-green-500 hover:bg-green-400 text-black px-8 py-3 rounded-full font-bold transition-all">Lihat Etalase</a>
+        </div>
+    </header>
+
+    <main id="etalase" class="container mx-auto px-4 py-20">
+        <h3 class="text-3xl font-bold mb-12 text-center uppercase tracking-widest">Katalog nuklir</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="product-container">
+            </div>
+    </main>
+
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-80 bg-zinc-900 border-l border-green-500/30 transform translate-x-full transition-transform z-[60] p-6 shadow-2xl">
+        <div class="flex justify-between items-center mb-8">
+            <h3 class="text-xl font-bold">Keranjang Muatan</h3>
+            <button onclick="toggleCart()" class="text-zinc-400">Tutup</button>
+        </div>
+        <div id="cart-items" class="space-y-4 mb-8 h-[60%] overflow-y-auto">
+            </div>
+        <div class="border-t border-zinc-700 pt-4">
+            <div class="flex justify-between mb-4">
+                <span>Total Estimasi:</span>
+                <span id="cart-total" class="font-bold text-green-400">Rp 0</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-lg font-bold">PROSES CHECKOUT</button>
+        </div>
+    </div>
+
+    <footer class="bg-zinc-950 border-t border-zinc-900 py-10 text-center text-zinc-500 text-sm">
+        <p>&copy; 2026 Agus Nuklir Bandung. Seni adalah ledakan</p>
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, name: "Uranium-235 Grade A", price: 2500000000, type: "Isotop Murni", image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=400" },
+            { id: 2, name: "Reaktor Mini RTG", price: 750000000, type: "Generator Portable", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=400" },
+            { id: 3, name: "Plutonium Core X", price: 4200000000, type: "Energi Tinggi", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=400" },
+            { id: 4, name: "Batang Kendali Cadmium", price: 15000000, type: "Sparepart", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=400" },
+            { id: 5, name: "Proteksi Timbal V2", price: 5500000, type: "Aksesoris", image: "https://images.unsplash.com/photo-1530639834082-0c75d49feff5?auto=format&fit=crop&q=80&w=400" }
+        ];
+
+        let cart = [];
+
+        // Render Products
+        const productContainer = document.getElementById('product-container');
+        products.forEach(p => {
+            productContainer.innerHTML += `
+                <div class="bg-zinc-900/50 neon-border rounded-xl overflow-hidden hover:scale-[1.02] transition-transform">
+                    <img src="${p.image}" class="w-full h-48 object-cover opacity-80" alt="${p.name}">
+                    <div class="p-6">
+                        <span class="text-[10px] text-green-500 uppercase tracking-widest font-bold">${p.type}</span>
+                        <h4 class="text-xl font-bold mt-1 mb-3">${p.name}</h4>
+                        <p class="text-green-400 font-bold mb-5">Rp ${p.price.toLocaleString('id-ID')}</p>
+                        <button onclick="addToCart(${p.id})" class="w-full border border-green-500/50 hover:bg-green-500 hover:text-black py-2 rounded transition-colors text-sm uppercase font-bold">Tambah ke Reaktor</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            cartItems.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                total += item.price;
+                cartItems.innerHTML += `
+                    <div class="flex justify-between items-center text-sm">
+                        <span>${item.name}</span>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 text-xs">Hapus</button>
+                    </div>
+                `;
+            });
+            
+            cartTotal.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function checkout() {
+            if(cart.length === 0) return alert("Keranjang masih kosong, mas!");
+            alert("Terima kasih! Pesanan sedang diproses oleh tim BIN (Bercanda Ini Mah). Kurir akan datang dengan baju hazmat.");
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+    </script>
+</body>
+</html>
